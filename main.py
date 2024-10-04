@@ -1,19 +1,24 @@
-import argparse
+import logging
+import sys
 from dependency_manager import DependencyManager
 
 
+
+
+logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
+
+
+
 def main():
-    parser = argparse.ArgumentParser(description='Automated Dependency Manager')
-    parser.add_argument('--config', type=str, required=True, help='Path to the configuration file')
-    args = parser.parse_args()
+    try:
+        logging.info('Starting dependency manager...')
+        manager = DependencyManager()
+        manager.run()
+        logging.info('Dependency manager finished successfully.')
+    except Exception as e:
+        logging.error('An error occurred: %s', str(e))
+        sys.exit(1)
 
-    config = {}
-    # Load configuration from file
-    with open(args.config, 'r') as f:
-        exec(f.read(), {}, config)
-
-    manager = DependencyManager(config)
-    manager.update_dependencies()
 
 
 if __name__ == '__main__':
