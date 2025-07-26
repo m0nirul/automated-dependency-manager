@@ -1,32 +1,38 @@
-import os
-import subprocess
 import json
+import os
 
 class DependencyManager:
-    def __init__(self, config_file):
-        self.config = self.load_config(config_file)
+    def __init__(self, config_file='config.json'):
+        self.config_file = config_file
+        self.dependencies = self._load_dependencies()
 
-    def load_config(self, config_file):
-        with open(config_file, 'r') as file:
-            return json.load(file)
+    def _load_dependencies(self):
+        if os.path.exists(self.config_file):
+            with open(self.config_file, 'r') as f:
+                return json.load(f)
+        return {}
 
-    def update_dependencies(self, project_type):
-        if project_type == 'javascript':
-            self.update_javascript_dependencies()
-        elif project_type == 'python':
-            self.update_python_dependencies()
-        # Add more project types as needed
+    def add_dependency(self, name, version):
+        self.dependencies[name] = version
+        self._save_dependencies()
 
-    def update_javascript_dependencies(self):
-        try:
-            subprocess.run(['npm', 'update'], check=True)
-            print('JavaScript dependencies updated successfully.')
-        except subprocess.CalledProcessError as e:
-            print(f'Error updating JavaScript dependencies: {e}')
+    def update_dependency(self, name, version):
+        if name in self.dependencies:
+            self.dependencies[name] = version
+            self._save_dependencies()
+        else:
+            raise ValueError(f'Dependency {name} not found')
 
-    def update_python_dependencies(self):
-        try:
-            subprocess.run(['pip', 'install', '--upgrade', '-r', 'requirements.txt'], check=True)
-            print('Python dependencies updated successfully.')
-        except subprocess.CalledProcessError as e:
-            print(f'Error updating Python dependencies: {e}')
+    def remove_dependency(self, name):
+        if name in self.dependencies:
+            del self.dependencies[name]
+            self._save_dependencies()
+        else:
+            raise ValueError(f'Dependency {name} not found')
+
+    def _save_dependencies(self):
+        with open(self.config_file, 'w') as f:
+            json.dump(self.dependencies, f, indent=4)
+
+    def get_dependencies(self):
+        return self.dependencies
